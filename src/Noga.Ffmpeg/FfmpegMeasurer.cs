@@ -125,6 +125,7 @@ public static class FfmpegMeasurer
         {
             Silences = first.Silences,
             Channels = first.Channels,
+            RoomTone = first.RoomTone,
             Tone = first.Tone,
             LoudnessFrom = first.LoudnessFrom,
             Loudness = first.Loudness,
@@ -141,7 +142,7 @@ public static class FfmpegMeasurer
         var tone = FindTone(path, options, cancellationToken);
 
         // A tone to the end of the track's own sound is no line-up, though the picture runs on.
-        var channels = MeasureChannels(path, profile, options, cancellationToken);
+        var (channels, roomTone) = MeasureChannels(path, profile, options, cancellationToken);
         double from = LineUp.End(tone, silences, channels?.Duration > 0 ? channels.Duration : duration);
         var loudness = MeasureLoudness(path, from, options, cancellationToken);
         var blocks = MeasureBlocks(path, from, weights, options, cancellationToken);
@@ -152,7 +153,7 @@ public static class FfmpegMeasurer
             MaxShortTerm = blocks.ShortTerm,
             MaxShortTermAt = from + blocks.ShortTermAt,
         };
-        return new TrackMeasures(stream + 1, from, loudness, silences, tone, channels);
+        return new TrackMeasures(stream + 1, from, loudness, silences, tone, channels, roomTone);
     }
 
     // Each channel's weight in the loudness, as ebur128 weighs the track's layout (ffprobe's channel_layout); FFmpeg's
@@ -200,18 +201,20 @@ public static class FfmpegMeasurer
         loudness.MaxShortTermAt is null ? null : loudness.MaxShortTerm,
         loudness.MaxShortTermAt?.TotalSeconds ?? 0);
 
-    // Each channel on its own (ChannelMeter), from the decoded samples.
-    static ChannelMeasures MeasureChannels(string path, Profile profile, AudioReaderOptions options, CancellationToken cancellationToken)
+    // Each channel on its own (ChannelMeter), and the room tone when the profile asks for it, from the decoded samples.
+    static (ChannelMeasures Channels, RoomTone? RoomTone) MeasureChannels(string path, Profile profile, AudioReaderOptions options, CancellationToken cancellationToken)
     {
         using var audio = new AudioReader(path, options);
         var meter = new ChannelMeter(audio.SampleRate, audio.Channels, profile.SilenceNoise, TimeSpan.FromSeconds(profile.MinSilence), profile.ClipRun);
+        var roomTone = RoomToneMeter.For(profile, audio.SampleRate, audio.Channels);
         while (audio.TryRead(out var chunk))
         {
             cancellationToken.ThrowIfCancellationRequested();
             meter.Add(chunk.Samples);
+            roomTone?.Add(chunk.Samples);
         }
 
-        return meter.Finish();
+        return (meter.Finish(), roomTone?.Finish());
     }
 
     /// <summary>The filter graph silences are found with: silencedetect with the profile's level and length.</summary>

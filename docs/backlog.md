@@ -15,18 +15,9 @@ Status: **Open**, **In progress**, **Waiting**, **Maybe**; finished (in backlog-
   - Why: Noga is public since 2026-11-05 and its install section leads to an empty page
   - Status: Open
 
-- Dependencies caught up: the five open Dependabot pull requests (ManagedCodecs 0.19.0, #88; Microsoft.NET.Test.Sdk,
-  #89; xunit.v3 4, #90; Avalonia, #92, and Avalonia.Headless.XUnit, #93), and FrameReader 2.29.0 with ShotDetector
-  3.31.0
-  - Why: #90 and #92 fail CI and won't land by themselves: xunit.v3 4 wants `dotnet test` on Microsoft.Testing.Platform,
-    and Avalonia's four packages probably have to move together, as they did to 12.1.6. ManagedCodecs is fifteen minor
-    versions behind
-  - Status: Open
-
-- Room tone at the head and tail of a spoken-word file: quiet, but not digital silence, for 1 to 5 s (ACX's figures;
-  its blog says 0.5 to 1 s at the head), judged under acx
-  - Why: ACX asks for it in each file (decisions/2026-11-09-acx-profile.md); silences and each channel's RMS are
-    measured already, so it needs a profile threshold and a reading of where the first and last words are
+- FrameReader 2.29.0 with ShotDetector 3.31.0
+  - Why: what is left of catching the dependencies up; Avalonia, ManagedCodecs and Microsoft.NET.Test.Sdk are done
+    (2026-12-27), and xunit.v3 4 waits on Avalonia (Waiting)
   - Status: Open
 
 - The noise floor under acx: a meter in FrameReader (bisforboman/FrameReader) for the RMS of a track's quietest 500 ms
@@ -85,7 +76,11 @@ Status: **Open**, **In progress**, **Waiting**, **Maybe**; finished (in backlog-
 
 ## Waiting
 
-Nothing.
+- xunit.v3 4.0 in Noga.AppTests
+  - Why: Avalonia.Headless.XUnit 12.2 asks for xunit.v3 below 4.0, so Dependabot ignores its major versions
+    (.github/dependabot.yml). When it allows 4.0, drop the ignore; 4.0's default package also refuses VSTest on the .NET
+    10 SDK, where xunit.v3.mtp-off may do
+  - Status: Waiting (on Avalonia)
 
 ## Maybe
 

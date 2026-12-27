@@ -15,7 +15,7 @@ public sealed record EbuQcItem(string Id, string Name, string Version)
     /// shots), the format's summary, the container, the transfer, the matrix, the audio track count and the sound's
     /// start against the picture's. Not mapped yet: the RMS level and the sample peak (level.rms, level.peak), the audio
     /// bit rate and its mode (format.audio-bit-rate, format.bit-rate-mode), added on 2026-11-09 when the catalogue's API
-    /// couldn't be read (docs/decisions/2026-11-09-acx-profile.md).
+    /// couldn't be read (docs/decisions/2026-11-09-acx-profile.md); nor the room tone (room-tone.*).
     /// </summary>
     public static EbuQcItem? For(string check) => check switch
     {

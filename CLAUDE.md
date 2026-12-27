@@ -87,7 +87,9 @@ What is next, in order: docs/backlog.md.
   `Profiles.Get(nameOrFile)`, decisions/2026-11-01-profiles.md; templates by name: `Profiles.Templates`, the release's `profiles/`
   from `packaging/profiles/`; acx: audiobooks, `Profile.MinRms`, `MaxRms` (`level.rms`: every channel together,
   `ChannelMeasures.OverallRms`, astats' Overall RMS level) and `MaxSamplePeak` (`level.peak`: `LoudnessMeasure.SamplePeak`, both paths), no loudness
-  target nor true-peak limit (`TargetLoudness`, `MaxTruePeak` null: reported only); its noise floor waits on FrameReader:
+  target nor true-peak limit (`TargetLoudness`, `MaxTruePeak` null: reported only); `Profile.RoomToneLevel`, `MinRoomTone`, `MaxRoomTone`: the
+  quiet at a track's head and tail (`Measurements.RoomTone`, Noga.Ffmpeg's `RoomToneMeter`, FrameReader's SilenceFinder at -45 and -90 dBFS, on both paths), judged as `room-tone.head`, `room-tone.tail`
+  (over 5 s fails, under 1 s warns) and `room-tone.silence` (digital silence in it, a warning): decisions/2026-12-27-room-tone.md; its noise floor waits on FrameReader:
   decisions/2026-11-09-acx-profile.md, 2026-11-09-noise-floor.md), `MediaFormat` (the file's format, ffprobe's values: container, video, every audio
   track, duration; reported always; `VideoFormat.Colour` says the colour tags in words, untagged ones as such: decisions/2026-11-04-raw-values.md; `FormatWords`: the HTML report's header rows, Video, Audio, Container and Duration in words a client reads, from `QcReport.Format`: decisions/2026-11-04-format-words.md) and `FormatSpec` (a profile's `Format`: what the delivery asks for, each value a
   pass or a failure; decisions/2026-11-03-delivery-format.md; `MinAudioBitRate` against ffprobe's bit_rate, `ConstantBitRate` against an MP3's frames,

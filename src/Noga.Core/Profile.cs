@@ -194,6 +194,24 @@ public sealed record Profile
     /// </summary>
     public double? MaxSamplePeak { get; init; }
 
+    /// <summary>
+    /// The peak level (dBFS) every sample stays under in room tone: the first and last sample at or above it are where a
+    /// spoken-word track's sound starts and ends; null: room tone isn't measured (docs/decisions/2026-12-27-room-tone.md).
+    /// </summary>
+    public double? RoomToneLevel { get; init; }
+
+    /// <summary>The least room tone at the head and at the tail (seconds), less warns; null: no least.</summary>
+    public double? MinRoomTone { get; init; }
+
+    /// <summary>The most room tone at the head and at the tail (seconds), more fails; null: no most.</summary>
+    public double? MaxRoomTone { get; init; }
+
+    /// <summary>What the room tone's length is checked against.</summary>
+    public string RoomToneFilter => Invariant($"-map 0:a:N -af silencedetect=n={RoomToneLevel}dB:d={RoomTone.Shortest} (its silence from the start and the one to the end, each end within 1 ms)");
+
+    /// <summary>What digital silence in the room tone is checked against.</summary>
+    public static string DigitalSilenceFilter => Invariant($"-map 0:a:N -af silencedetect=n={RoomTone.SilenceLevel}dB:d={RoomTone.Shortest} (each end within 1 ms)");
+
     /// <summary>What <see cref="MinRms"/> and <see cref="MaxRms"/> are checked against.</summary>
     public static string RmsFilter => "-map 0:a:N -af astats=measure_perchannel=none:measure_overall=RMS_level (Overall RMS level, within 0.05 dB)";
 
@@ -450,6 +468,7 @@ public sealed record Profile
 
         Loudness(findings, measured.Loudness, At);
         Levels(findings, measured.Channels, measured.Loudness);
+        RoomTones(findings, measured.RoomTone, At);
 
         // Every track's findings say which track (docs/decisions/2026-11-01-every-audio-track.md): the first's above,
         // then each other's in turn, each compared with its own -map 0:a:N.
@@ -470,6 +489,7 @@ public sealed record Profile
                 From(own, other.LoudnessFrom, other.Loudness);
                 Loudness(own, other.Loudness, At);
                 Levels(own, other.Channels, other.Loudness);
+                RoomTones(own, other.RoomTone, At);
                 findings.AddRange(own.Select(f => OnTrack(f, other.Number)));
             }
         }
@@ -1254,7 +1274,7 @@ public sealed record Profile
     }
 
     // The checks each audio track has.
-    static bool IsTrackCheck(string check) => check is "tone" or "silence" || check.StartsWith("loudness.", StringComparison.Ordinal) || check.StartsWith("channel.", StringComparison.Ordinal) || check.StartsWith("level.", StringComparison.Ordinal);
+    static bool IsTrackCheck(string check) => check is "tone" or "silence" || check.StartsWith("loudness.", StringComparison.Ordinal) || check.StartsWith("channel.", StringComparison.Ordinal) || check.StartsWith("level.", StringComparison.Ordinal) || check.StartsWith("room-tone.", StringComparison.Ordinal);
 
     // A track's RMS level and sample peak (docs/decisions/2026-11-09-acx-profile.md), each judged at the report's
     // precision (0.1 dB) when the profile sets a limit, and not reported otherwise (the RMS level also for a set).
@@ -1299,6 +1319,74 @@ public sealed record Profile
                 Value = double.IsNegativeInfinity(peak) ? null : peak,
                 Unit = "dBFS",
                 CheckedAgainst = SamplePeakFilter,
+            });
+        }
+    }
+
+    // A track's room tone at the head and the tail (docs/decisions/2026-12-27-room-tone.md), judged at the report's
+    // precision (0.1 s): over the most fails, under the least warns, and so does digital silence in it.
+    void RoomTones(List<Finding> into, RoomTone? measured, Func<double, Position> at)
+    {
+        if (RoomToneLevel is not { } level || measured is not { } tone)
+            return;
+        if (tone.Throughout)
+        {
+            into.Add(new Finding
+            {
+                Check = "room-tone.head",
+                Severity = Severity.Failure,
+                Message = Invariant($"No speech: nothing in the track reaches {level:0.#} dBFS"),
+                Value = tone.Head.Duration,
+                Unit = "s",
+                Start = at(tone.Head.Start),
+                End = at(tone.Head.End),
+                CheckedAgainst = RoomToneFilter,
+            });
+            return;
+        }
+
+        string window = (MinRoomTone, MaxRoomTone) switch
+        {
+            ({ } least, { } most) => Invariant($" ({least:0.#} to {most:0.#} s)"),
+            ({ } least, null) => Invariant($" (at least {least:0.#} s)"),
+            (null, { } most) => Invariant($" (at most {most:0.#} s)"),
+            _ => "",
+        };
+        End("head", tone.Head, tone.HeadSilences);
+        End("tail", tone.Tail, tone.TailSilences);
+
+        void End(string where, TimeRange span, IReadOnlyList<TimeRange> silences)
+        {
+            double shown = Math.Round(span.Duration, 1);
+            into.Add(new Finding
+            {
+                Check = $"room-tone.{where}",
+                Severity = shown > MaxRoomTone ? Severity.Failure
+                    : shown < MinRoomTone ? Severity.Warning
+                    : MinRoomTone is null && MaxRoomTone is null ? Severity.Info
+                    : Severity.Pass,
+                Message = span.Duration > 0
+                    ? Invariant($"Room tone at the {where} for {span.Duration:0.0} s{window}")
+                    : $"No room tone at the {where}{window}",
+                Value = span.Duration,
+                Unit = "s",
+                Start = span.Duration > 0 ? at(span.Start) : null,
+                End = span.Duration > 0 ? at(span.End) : null,
+                CheckedAgainst = RoomToneFilter,
+            });
+            if (silences.Count == 0)
+                return;
+            double silent = silences.Sum(s => s.Duration);
+            into.Add(new Finding
+            {
+                Check = "room-tone.silence",
+                Severity = Severity.Warning,
+                Message = Invariant($"Digital silence for {silent:0.0} s of the {where}, not recorded room tone"),
+                Value = silent,
+                Unit = "s",
+                Start = at(silences[0].Start),
+                End = at(silences[^1].End),
+                CheckedAgainst = DigitalSilenceFilter,
             });
         }
     }

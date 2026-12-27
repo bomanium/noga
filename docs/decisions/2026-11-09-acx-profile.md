@@ -90,3 +90,5 @@ ACX takes MP3 only.
   any other codec's mode isn't known and fails.
 - The noise floor waits on FrameReader: [2026-11-09-noise-floor.md](2026-11-09-noise-floor.md). Room tone at the
   head and tail, mono or stereo across a book, and the set check: backlog.
+
+Since 2026-12-27 ([2026-12-27-room-tone.md](2026-12-27-room-tone.md)) room tone at the head and tail is judged too.
