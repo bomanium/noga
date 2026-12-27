@@ -22,3 +22,6 @@ repository (bisforboman/FrameReader), so the noise floor waits on the meter ther
 Then `Profile.MaxNoiseFloor` (-60 under acx) judges it as `level.noise-floor`, a failure above it, its window's
 timecodes in the report. How long the window is, and whether its windows step by a sample or by a block, is settled
 with the meter, against astats' figures.
+
+Since 2026-12-27 ([2026-12-27-backlog-refill.md](2026-12-27-backlog-refill.md)) the item is in Next: building the meter in
+FrameReader is part of it.

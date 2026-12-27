@@ -10,20 +10,47 @@ Status: **Open**, **In progress**, **Waiting**, **Maybe**; finished (in backlog-
 
 ## Next
 
+- A download that exists: the README sends people to the Releases page, and the repository has neither a release nor a
+  tag. Tag one (which version is asked first), or say in the README that Noga is built from source until then
+  - Why: Noga is public since 2026-11-05 and its install section leads to an empty page
+  - Status: Open
+
+- Dependencies caught up: the five open Dependabot pull requests (ManagedCodecs 0.19.0, #88; Microsoft.NET.Test.Sdk,
+  #89; xunit.v3 4, #90; Avalonia, #92, and Avalonia.Headless.XUnit, #93), and FrameReader 2.29.0 with ShotDetector
+  3.31.0
+  - Why: #90 and #92 fail CI and won't land by themselves: xunit.v3 4 wants `dotnet test` on Microsoft.Testing.Platform,
+    and Avalonia's four packages probably have to move together, as they did to 12.1.6. ManagedCodecs is fifteen minor
+    versions behind
+  - Status: Open
+
 - Room tone at the head and tail of a spoken-word file: quiet, but not digital silence, for 1 to 5 s (ACX's figures;
   its blog says 0.5 to 1 s at the head), judged under acx
   - Why: ACX asks for it in each file (decisions/2026-11-09-acx-profile.md); silences and each channel's RMS are
     measured already, so it needs a profile threshold and a reading of where the first and last words are
   - Status: Open
 
+- The noise floor under acx: a meter in FrameReader (bisforboman/FrameReader) for the RMS of a track's quietest 500 ms
+  (digital silence left out) and its release, then `Profile.MaxNoiseFloor` (-60 dB under acx) judged as
+  `level.noise-floor`, checked against astats' per-window RMS
+  - Why: ACX asks for a noise floor no higher than -60 dB RMS, and astats' own "Noise floor" is a 50 ms peak, -∞ at
+    any digital silence; the owner chose a new meter, which belongs in FrameReader (decisions/2026-11-09-noise-floor.md).
+    It waited on a release there, but FrameReader 2.29.0 has no such meter: nobody builds it unless this item does
+  - Status: Open
+
+- A folder as one set in `noga serve` and `noga-app`: the set's verdict and its report, as `noga check FOLDER` writes
+  them
+  - Why: both queue a folder's files as separate checks, so a book's format and levels are compared only on the command
+    line (decisions/2026-11-15-set-check.md)
+  - Status: Open
+
+- Podcast profiles (issue #78): the podcast platforms' current loudness targets and true-peak limits read from their
+  own pages, then a profile for each that differs
+  - Why: the half of the issue that isn't built; the targets weren't found when it was filed
+  - Status: Open
+
 ## Waiting
 
-- The noise floor under acx: FrameReader's meter for the RMS of a track's quietest 500 ms (digital silence left out),
-  then `Profile.MaxNoiseFloor` (-60 dB under acx) judged as `level.noise-floor`, checked against astats' per-window
-  RMS
-  - Why: ACX asks for a noise floor no higher than -60 dB RMS, and astats' own "Noise floor" is a 50 ms peak, -∞ at
-    any digital silence; the owner chose a new meter, which belongs in FrameReader (decisions/2026-11-09-noise-floor.md)
-  - Status: Waiting (on the meter in FrameReader, bisforboman/FrameReader, and its release)
+Nothing.
 
 ## Maybe
 
