@@ -48,6 +48,41 @@ Status: **Open**, **In progress**, **Waiting**, **Maybe**; finished (in backlog-
   - Why: the half of the issue that isn't built; the targets weren't found when it was filed
   - Status: Open
 
+- HDR metadata: the mastering display (SMPTE ST 2086) and MaxCLL/MaxFALL reported, and required by a profile's
+  `format`; a PQ file without them said so. Checked against ffprobe's side data
+  - Why: Noga names PQ and HLG but not the values that go with PQ, which YouTube asks for and Vidchecker checks
+    (decisions/2026-12-27-backlog-refill.md)
+  - Status: Open
+
+- Profile templates for SVT and TV 2 Denmark, from their published delivery specifications, each figure with the
+  document's version and section
+  - Why: today's three templates are generic starting points. The originals must be read first: b2b.svt.se and
+    producent.tv2.dk are blocked in the cloud environment, and search summaries have TV 2's 2024 English and Danish
+    versions giving different true-peak limits (-3 and -1 dBTP)
+  - Status: Open
+
+- Tape dropouts in digitised video (EBU QC 0039B): repeated lines and stray pixels, checked against signalstats' VREP
+  and TOUT
+  - Why: archives are among those Noga is for, and nothing it measures now sees a tape fault. The meter belongs in
+    FrameReader (decisions/2026-11-07-switching-to-framereaders-meters.md)
+  - Status: Open
+
+- Blockiness (EBU QC 0023B): visible compression blocks, checked against blockdetect; the threshold tuned on the open
+  films and on generated low-bitrate files before it warns
+  - Why: it finds a heavily compressed source inside a high-quality file, which the format can't show; a careless
+    threshold would warn about good files. The meter belongs in FrameReader
+  - Status: Open
+
+- Sync pops before and after the programme (EBU QC 0027B, 0028B), as part of what a profile's head and tail ask for
+  - Why: the head and tail are judged for bars, tone and black, not for the pop that shows picture and sound in sync
+  - Status: Open
+
+- Each audio track's language tag, and whether captions or subtitles are there, reported and required by a profile's
+  `format` (EBU QC 0094W, 0248B). Checked against ffprobe; presence only, not whether they are right
+  - Why: with several tracks measured, the report doesn't say which language each is tagged as, nor that captions are
+    missing
+  - Status: Open
+
 ## Waiting
 
 Nothing.
@@ -90,7 +125,7 @@ Nothing.
     before the first sale (docs/notes/origin.md)
   - Status: Maybe
 
-- Captions and ad markers
+- Captions' content (timing, text) and ad markers; whether captions are there at all is in Next
   - Why: Out of scope at first (docs/notes/origin.md); what customers ask for after the first version decides which
   - Status: Maybe
 

@@ -20,4 +20,22 @@ build on, then ACX finished, then the rest.
 - Research too: delivery specifications Noga doesn't cover and what comparable tools check, as a short list to pick
   from before anything is added.
 
-**Answer: research too.** What is picked from the list is recorded when it is.
+**Answer: research too.**
+
+## Which of the research's ideas are added?
+
+Found by comparing Noga with EBU's QC catalogue (qc.ebu.io, read directly) and Vidchecker's published check list;
+broadcasters' and vendors' pages only through search summaries, their sites being blocked in the cloud environment.
+Kept: what can be tested against FFmpeg.
+
+- **HDR metadata** (recommended): the mastering display and MaxCLL/MaxFALL.
+- **SVT and TV 2 Denmark templates** (recommended).
+- **Tape dropouts** (recommended): signalstats' VREP and TOUT.
+- Blockiness: blockdetect.
+- Smaller checks: sync pops; audio languages and caption presence; or neither (recommended).
+
+**Answer: all six**, the smaller two last.
+
+Not offered: dialogue loudness (EBU R 128 s4 asks for programme loudness at most 5 LU above dialogue; FFmpeg has no
+speech gating to check it against), IMF packages (too large for a cheap first pass) and flashing (parked,
+[2026-11-06-as-11-parked.md](2026-11-06-as-11-parked.md)).
