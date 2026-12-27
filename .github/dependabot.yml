@@ -17,3 +17,10 @@ updates:
     groups:
       stylebro:
         patterns: ["StyleBro.*"]
+      # Avalonia's packages are released together, and its headless platform only runs on the same version.
+      avalonia:
+        patterns: ["Avalonia*"]
+    ignore:
+      # Avalonia.Headless.XUnit 12.2 asks for xunit.v3 below 4.0; take 4.0 when it allows it.
+      - dependency-name: "xunit.v3"
+        update-types: ["version-update:semver-major"]

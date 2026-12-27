@@ -12,11 +12,11 @@ and .config/dotnet-tools.json.
 | FrameReader | MIT | A managed assembly (Noga.Ffmpeg: the FFmpeg path, and the meters both paths use: PictureMeter, FreezeDetector, InterlaceDetector, ConstantColourDetector, GamutMeter, ChannelMeter, FrameSteps, MediaProbe's packets; Noga.Managed uses its managed meters only) |
 | ShotDetector | MIT | A managed assembly (the shot list on both paths: Noga.Ffmpeg's Shots, Noga.Managed) |
 | ShotDetector.FastYuv | LGPL-2.1-or-later (ports FFmpeg's swscale code) | A separate managed assembly, ShotDetector.FastYuv.dll, loaded at run time and replaceable (not single-file, not trimmed); converts the managed path's frames for ShotDetector; its COPYING.LGPL goes to a release's licences/shotdetector-fastyuv/, the source and commit in its README.txt (decisions/2026-11-01-frames-bitrate-shots.md) |
-| ManagedCodecs (.Core, .Containers, .Aac, .H264, .Mjpeg) | MIT | Managed assemblies (Noga.Managed: MP4 demuxing and AAC decoding, no native code) |
+| ManagedCodecs (.Core, .Containers, .Aac, .H264, .Mjpeg, .Mp3) | MIT | Managed assemblies (Noga.Managed: MP4 demuxing and AAC decoding, no native code) |
 | FFmpeg.AutoGen (FrameReader's dependency only, since 2026-11-07: decisions/2026-11-07-switching-to-framereaders-meters.md) | MIT (8.x; older versions were LGPL-3.0) | A managed assembly: the bindings to FFmpeg's libraries |
 | .NET runtime (Microsoft.NETCore.App, self-contained in a release) | MIT, with third-party notices | Its licence and THIRD-PARTY-NOTICES.TXT in a release's licences/dotnet/ |
 | ASP.NET Core (Microsoft.AspNetCore.App, self-contained in a release) | MIT, with third-party notices | `noga serve`'s server (decisions/2026-11-01-web-ui.md); its LICENSE.txt and THIRD-PARTY-NOTICES.TXT in a release's licences/aspnetcore/ |
-| Avalonia, Avalonia.Desktop, Avalonia.Themes.Fluent (with Avalonia.Win32, .X11, .Native, .Skia, .HarfBuzz, .FreeDesktop) | MIT | Managed assemblies (Noga.App, the desktop app; decisions/2026-11-01-desktop-app.md) |
+| Avalonia, Avalonia.Desktop, Avalonia.Themes.Fluent (with Avalonia.Win32, .X11, .Native, .Skia, .HarfBuzz, .FreeDesktop, .FreeDesktop.AtSpi) | MIT | Managed assemblies (Noga.App, the desktop app; decisions/2026-11-01-desktop-app.md) |
 | SkiaSharp, HarfBuzzSharp (and their NativeAssets) | MIT; the native libSkiaSharp and libHarfBuzzSharp include Skia (BSD-3-Clause), HarfBuzz (MIT), FreeType (FreeType licence), libpng, libjpeg-turbo, libwebp, expat and others under permissive licences | Native libraries beside the app; their THIRD-PARTY-NOTICES.txt in a release's licences/skiasharp/ (libmicrohttpd and giflib, which the notices also list, aren't compiled in: checked) |
 | Avalonia.Angle.Windows.Natives (ANGLE) | BSD-3-Clause | av_libglesv2.dll on Windows; its LICENSE in licences/angle/ |
 | MicroCom.Runtime, Tmds.DBus.Protocol | MIT | Managed assemblies (Avalonia's COM interop; D-Bus on Linux) |
@@ -32,7 +32,7 @@ and .config/dotnet-tools.json.
 | StyleBro.Tool (`bro`) | MIT | The formatter (`dotnet tool run bro format`), local tool |
 | xunit | Apache-2.0 | Tests |
 | Avalonia.BuildServices (Avalonia's dependency) | MIT | Build time only: its AvaloniaStats target would send build telemetry to avaloniaui.net; Directory.Build.targets replaces it with an empty one, so no build sends anything |
-| xunit.v3, Avalonia.Headless.XUnit | Apache-2.0, MIT | The desktop app's tests (Noga.AppTests), headless |
+| xunit.v3, Avalonia.Headless.XUnit | Apache-2.0, MIT | The desktop app's tests (Noga.AppTests), headless. xunit.v3 stays below 4.0, as Avalonia.Headless.XUnit 12.2 asks (.github/dependabot.yml) |
 | xunit.runner.visualstudio | Apache-2.0 | Test runner |
 | Microsoft.NET.Test.Sdk | MIT | Test host |
 | GitHubActionsTestLogger | MIT | Failed tests as CI annotations (2.4.1 in Noga.AppTests: 3.x needs a newer test platform than xunit.v3 3.2) |
