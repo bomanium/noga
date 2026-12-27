@@ -18,12 +18,13 @@ public sealed class SetTests : IDisposable
 
     public void Dispose() => Directory.Delete(_folder, recursive: true);
 
-    // White noise (anoisesrc's uniform samples, ±a: RMS a/√3) as an MP3 at 192 kb/s CBR, 44.1 kHz: 0.1732 is -20 dB RMS.
+    // White noise (anoisesrc's uniform samples, ±a: RMS a/√3) between 1.2 s of room tone 45 dB lower at each end, as an
+    // MP3 at 192 kb/s CBR, 44.1 kHz: 0.1732 is -20 dB RMS while it lasts, -21.1 over the whole.
     string Chapter(string name, double amplitude, int channels = 1, string rate = "192k", string? folder = null)
     {
         string file = Path.Combine(folder ?? _folder, name);
         var start = new ProcessStartInfo("ffmpeg") { RedirectStandardError = true, UseShellExecute = false };
-        string source = string.Create(CultureInfo.InvariantCulture, $"anoisesrc=d=4:r=44100:a={amplitude}:seed=7");
+        string source = string.Create(CultureInfo.InvariantCulture, $"anoisesrc=d=11:r=44100:a={amplitude}:seed=7,volume='if(between(t,1.2,9.8),1,0.00562)':eval=frame");
         string[] args = ["-hide_banner", "-loglevel", "error", "-nostdin", "-y", "-f", "lavfi", "-i", source, "-ar", "44100", "-ac", channels.ToString(CultureInfo.InvariantCulture), "-c:a", "libmp3lame", "-b:a", rate, file];
         foreach (string arg in args)
             start.ArgumentList.Add(arg);

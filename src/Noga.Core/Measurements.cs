@@ -48,6 +48,12 @@ public sealed record Measurements
     /// <summary>The silences (silencedetect's), in order.</summary>
     public IReadOnlyList<TimeRange> Silences { get; init; } = [];
 
+    /// <summary>
+    /// The first track's room tone at its head and tail (docs/decisions/2026-12-27-room-tone.md); null when the profile
+    /// has no <c>Profile.RoomToneLevel</c>, or the file no audio.
+    /// </summary>
+    public RoomTone? RoomTone { get; init; }
+
     /// <summary>The frozen pictures (freezedetect's), in order (docs/decisions/2026-11-03-freeze-frames.md).</summary>
     public IReadOnlyList<TimeRange> Freezes { get; init; } = [];
 
@@ -143,9 +149,9 @@ public readonly record struct TimeRange(double Start, double End)
 
 /// <summary>
 /// One audio track's measures (<paramref name="Number"/> from 1, as the report counts them; ffmpeg's 0:a:Number-1): where its
-/// loudness is measured from (the end of its line-up), its loudness, silences and line-up tone.
+/// loudness is measured from (the end of its line-up), its loudness, silences and line-up tone, its channels and its room tone.
 /// </summary>
-public sealed record TrackMeasures(int Number, double LoudnessFrom, LoudnessMeasure Loudness, IReadOnlyList<TimeRange> Silences, IReadOnlyList<ToneSpan> Tone, ChannelMeasures? Channels = null);
+public sealed record TrackMeasures(int Number, double LoudnessFrom, LoudnessMeasure Loudness, IReadOnlyList<TimeRange> Silences, IReadOnlyList<ToneSpan> Tone, ChannelMeasures? Channels = null, RoomTone? RoomTone = null);
 
 /// <summary>
 /// An audio track's channels one by one (docs/decisions/2026-11-03-channel-faults.md): each one's silences, RMS level

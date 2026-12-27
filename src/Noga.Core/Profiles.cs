@@ -63,8 +63,8 @@ public static class Profiles
 
     /// <summary>
     /// ACX (Audible's Audiobook Creation Exchange), its audio submission requirements: each file -23 to -18 dB RMS,
-    /// sample peaks at most -3 dB, an MP3 at 192 kb/s or more, constant bit rate, 44.1 kHz, at most 120 minutes.
-    /// Integrated loudness and true peak are reported, not judged; no line-up tone. A folder's files are one book: one
+    /// sample peaks at most -3 dB, an MP3 at 192 kb/s or more, constant bit rate, 44.1 kHz, at most 120 minutes, and
+    /// 1 to 5 s of room tone at the head and the tail (docs/decisions/2026-12-27-room-tone.md). Integrated loudness and true peak are reported, not judged; no line-up tone. A folder's files are one book: one
     /// format, RMS levels within 2 dB of their median (docs/decisions/2026-11-15-set-check.md). The noise floor (-60 dB RMS or
     /// lower) waits on FrameReader's meter (docs/decisions/2026-11-09-acx-profile.md).
     /// </summary>
@@ -77,6 +77,9 @@ public static class Profiles
         MinRms = -23,
         MaxRms = -18,
         MaxSamplePeak = -3,
+        RoomToneLevel = -45,
+        MinRoomTone = 1,
+        MaxRoomTone = 5,
         Format = new FormatSpec
         {
             Container = "mp3",
@@ -91,7 +94,7 @@ public static class Profiles
 
     /// <summary>
     /// <see cref="Acx"/>'s levels on a master before it is encoded (a WAV, AIFF or FLAC): the RMS window, the sample
-    /// peak, 44.1 kHz and at most 120 minutes, without the MP3's container, codec and bit rate (docs/decisions/2026-11-09-acx-profile.md).
+    /// peak, the room tone, 44.1 kHz and at most 120 minutes, without the MP3's container, codec and bit rate (docs/decisions/2026-11-09-acx-profile.md).
     /// </summary>
     public static Profile AcxMaster { get; } = Acx with
     {
@@ -158,7 +161,7 @@ public static class Profiles
     /// <c>minConstantColour</c>, <c>maxOutOfGamut</c>, <c>gamutLow</c>, <c>gamutHigh</c>, <c>toneLevel</c>,
     /// <c>toneTolerance</c>, <c>headBars</c>, <c>headTone</c>, <c>headBlack</c>, <c>tailBlack</c>, <c>syncFrames</c>,
     /// <c>syncFailure</c>, <c>maxMomentary</c>, <c>maxShortTerm</c>, <c>minRange</c>, <c>maxRange</c>, <c>minRms</c>,
-    /// <c>maxRms</c>, <c>maxSamplePeak</c>), and <c>format</c>, the delivery's format (<see cref="FormatSpec"/>: <c>container</c>,
+    /// <c>maxRms</c>, <c>maxSamplePeak</c>, <c>roomToneLevel</c>, <c>minRoomTone</c>, <c>maxRoomTone</c>), and <c>format</c>, the delivery's format (<see cref="FormatSpec"/>: <c>container</c>,
     /// <c>videoCodec</c>, <c>videoProfile</c>, <c>width</c>, <c>height</c>, <c>frameRate</c>, <c>scan</c>, <c>fieldOrder</c>,
     /// <c>pixelFormat</c>, <c>bitDepth</c>, <c>colourPrimaries</c>, <c>transfer</c>, <c>matrix</c>, <c>colourRange</c>,
     /// <c>displayAspect</c>, <c>audioTracks</c>, <c>audioCodec</c>, <c>sampleRate</c>, <c>audioChannels</c>,
@@ -227,6 +230,9 @@ public static class Profiles
             MinRms = file.MinRms ?? start.MinRms,
             MaxRms = file.MaxRms ?? start.MaxRms,
             MaxSamplePeak = file.MaxSamplePeak ?? start.MaxSamplePeak,
+            RoomToneLevel = file.RoomToneLevel ?? start.RoomToneLevel,
+            MinRoomTone = file.MinRoomTone ?? start.MinRoomTone,
+            MaxRoomTone = file.MaxRoomTone ?? start.MaxRoomTone,
             Format = file.Format ?? start.Format,
             Set = file.Set ?? start.Set,
         };
@@ -252,6 +258,10 @@ public static class Profiles
             throw new ArgumentException($"{source}: maxMomentary and maxShortTerm are at most 0 LUFS; minRange and maxRange at least 0, the first no more than the second.", nameof(json));
         if (profile.MinRms is > 0 || profile.MaxRms is > 0 || profile.MaxSamplePeak is > 0 || profile.MinRms > profile.MaxRms)
             throw new ArgumentException($"{source}: minRms, maxRms and maxSamplePeak are at most 0 dBFS, minRms no more than maxRms.", nameof(json));
+        if (profile.RoomToneLevel is > 0 || profile.MinRoomTone is < 0 || profile.MaxRoomTone is < 0 || profile.MinRoomTone > profile.MaxRoomTone)
+            throw new ArgumentException($"{source}: roomToneLevel is at most 0 dBFS; minRoomTone and maxRoomTone at least 0, the first no more than the second.", nameof(json));
+        if (profile.RoomToneLevel is null && (profile.MinRoomTone is not null || profile.MaxRoomTone is not null))
+            throw new ArgumentException($"{source}: minRoomTone and maxRoomTone need a roomToneLevel.", nameof(json));
         if (profile.SyncFrames < 0 || profile.SyncFailure <= 0 || profile.MaxDroppedFrames < 0)
             throw new ArgumentException($"{source}: syncFrames and maxDroppedFrames are at least 0, syncFailure positive.", nameof(json));
         if (profile.Format is { } format)
@@ -305,6 +315,9 @@ internal sealed record ProfileFile(
     double? MinRms,
     double? MaxRms,
     double? MaxSamplePeak,
+    double? RoomToneLevel,
+    double? MinRoomTone,
+    double? MaxRoomTone,
     FormatSpec? Format,
     SetSpec? Set);
 

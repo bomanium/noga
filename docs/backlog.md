@@ -10,11 +10,7 @@ Status: **Open**, **In progress**, **Waiting**, **Maybe**; finished (in backlog-
 
 ## Next
 
-- Room tone at the head and tail of a spoken-word file: quiet, but not digital silence, for 1 to 5 s (ACX's figures;
-  its blog says 0.5 to 1 s at the head), judged under acx
-  - Why: ACX asks for it in each file (decisions/2026-11-09-acx-profile.md); silences and each channel's RMS are
-    measured already, so it needs a profile threshold and a reading of where the first and last words are
-  - Status: Open
+Nothing open: the next item comes from Waiting, Maybe or the owner.
 
 ## Waiting
 
@@ -24,6 +20,12 @@ Status: **Open**, **In progress**, **Waiting**, **Maybe**; finished (in backlog-
   - Why: ACX asks for a noise floor no higher than -60 dB RMS, and astats' own "Noise floor" is a 50 ms peak, -∞ at
     any digital silence; the owner chose a new meter, which belongs in FrameReader (decisions/2026-11-09-noise-floor.md)
   - Status: Waiting (on the meter in FrameReader, bisforboman/FrameReader, and its release)
+
+- xunit.v3 4.0 in Noga.AppTests
+  - Why: Avalonia.Headless.XUnit 12.2 asks for xunit.v3 below 4.0, so Dependabot ignores its major versions
+    (.github/dependabot.yml). When it allows 4.0, drop the ignore; 4.0's default package also refuses VSTest on the .NET
+    10 SDK, where xunit.v3.mtp-off may do
+  - Status: Waiting (on Avalonia)
 
 ## Maybe
 

@@ -15,8 +15,9 @@ public sealed class AcxTests : IDisposable
 
     public void Dispose() => Directory.Delete(_folder, recursive: true);
 
-    // White noise (anoisesrc's uniform samples, ±a: RMS a/√3) at -20 dB RMS, peaks near -15 dBFS: within ACX's window.
-    const string Speech = "anoisesrc=d=8:r=44100:a=0.1732:seed=7";
+    // White noise (anoisesrc's uniform samples, ±a: RMS a/√3) from 1.5 to 9.5 s, about -20 dB RMS over the whole with
+    // peaks near -14 dBFS, and 45 dB lower (-64 dB RMS) before and after, the room tone: within ACX's figures.
+    const string Speech = "anoisesrc=d=11:r=44100:a=0.2:seed=7,volume='if(between(t,1.5,9.5),1,0.00562)':eval=frame";
 
     string Make(string name, string source, params string[] output)
     {
@@ -150,6 +151,8 @@ public sealed class AcxTests : IDisposable
         Assert.True(report.Findings.All(f => f.Severity is not (Severity.Failure or Severity.Warning)), string.Join("\n", report.Findings.Where(f => f.Severity is Severity.Failure or Severity.Warning).Select(f => f.Message)));
         Assert.Equal(Severity.Pass, Single(report, "level.rms").Severity);
         Assert.Equal(Severity.Pass, Single(report, "level.peak").Severity);
+        Assert.Equal(Severity.Pass, Single(report, "room-tone.head").Severity);
+        Assert.Equal(Severity.Pass, Single(report, "room-tone.tail").Severity);
         Assert.Equal(Severity.Pass, Single(report, "format.bit-rate-mode").Severity);
         Assert.Equal(Severity.Pass, Single(report, "format.audio-bit-rate").Severity);
         Assert.Equal(Severity.Info, Single(report, "loudness.integrated").Severity);

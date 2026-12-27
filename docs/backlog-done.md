@@ -358,3 +358,9 @@ Finished items from [backlog.md](backlog.md), oldest first.
   - Status: Done (2026-11-15: `noga check FOLDER`, each file's reports and FOLDERNAME.set.qc.html/.json; under a profile
     with a `set` (acx, acx-master) one format fails and RMS levels over 2 dB from the median warn;
     decisions/2026-11-15-set-check.md. The web UI and the app don't group a folder yet)
+
+- Room tone at the head and tail of a spoken-word file, judged under acx and acx-master: 1 to 5 s below -45 dBFS, more
+  a failure, less a warning, digital silence in it a warning
+  - Why: ACX asks for it in each file (decisions/2026-11-09-acx-profile.md)
+  - Status: Done (2026-12-27: `room-tone.head`, `room-tone.tail`, `room-tone.silence`, against silencedetect;
+    decisions/2026-12-27-room-tone.md)
