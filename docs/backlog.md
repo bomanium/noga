@@ -13,12 +13,7 @@ Status: **Open**, **In progress**, **Waiting**, **Maybe**; finished (in backlog-
 - A download that exists: the README sends people to the Releases page, and the repository has neither a release nor a
   tag. Tag one (which version is asked first), or say in the README that Noga is built from source until then
   - Why: Noga is public since 2026-11-05 and its install section leads to an empty page
-  - Status: Open
-
-- FrameReader 2.29.0 with ShotDetector 3.31.0
-  - Why: what is left of catching the dependencies up; Avalonia, ManagedCodecs and Microsoft.NET.Test.Sdk are done
-    (2026-12-27), and xunit.v3 4 waits on Avalonia (Waiting)
-  - Status: Open
+  - Status: In progress (v0.1.0-alpha.3, decisions/2026-12-30-first-release.md: tagged once its version is on main)
 
 - The noise floor under acx: a meter in FrameReader (bisforboman/FrameReader) for the RMS of a track's quietest 500 ms
   (digital silence left out) and its release, then `Profile.MaxNoiseFloor` (-60 dB under acx) judged as

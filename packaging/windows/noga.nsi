@@ -1,7 +1,7 @@
 ; noga's Windows installer (docs/decisions/2026-11-02-installers.md), built on Linux by tools/publish.sh with NSIS's
 ; makensis (zlib licence; its LZMA module is CPL-1.0 with an exception for what it compresses: nsis-COPYING.txt):
 ;
-;   makensis -DVERSION=0.1.0-alpha.2 -DVERSION4=0.1.0.0 -DSOURCE=folder -DFILES=files.nsh -DOUTFILE=setup.exe noga.nsi
+;   makensis -DVERSION=0.1.0-alpha.3 -DVERSION4=0.1.0.0 -DSOURCE=folder -DFILES=files.nsh -DOUTFILE=setup.exe noga.nsi
 ;
 ; SOURCE is the win-x64 release folder (the zip's), FILES the list of its files that the uninstaller deletes (publish.sh
 ; writes it: Delete and RMDir lines, deepest first), so it removes what it installed and nothing else. Per user, no
