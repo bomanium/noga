@@ -364,3 +364,8 @@ Finished items from [backlog.md](backlog.md), oldest first.
   - Why: ACX asks for it in each file (decisions/2026-11-09-acx-profile.md)
   - Status: Done (2026-12-27: `room-tone.head`, `room-tone.tail`, `room-tone.silence`, against silencedetect;
     decisions/2026-12-27-room-tone.md)
+
+- FrameReader 2.29.0 with ShotDetector 3.31.0
+  - Why: what is left of catching the dependencies up; Avalonia, ManagedCodecs and Microsoft.NET.Test.Sdk are done
+    (2026-12-27), and xunit.v3 4 waits on Avalonia (Waiting)
+  - Status: Done (2026-12-30: with FFmpeg 8.1.4 in FrameReader.Native, before v0.1.0-alpha.3)
