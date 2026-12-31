@@ -369,3 +369,10 @@ Finished items from [backlog.md](backlog.md), oldest first.
   - Why: what is left of catching the dependencies up; Avalonia, ManagedCodecs and Microsoft.NET.Test.Sdk are done
     (2026-12-27), and xunit.v3 4 waits on Avalonia (Waiting)
   - Status: Done (2026-12-30: with FFmpeg 8.1.4 in FrameReader.Native, before v0.1.0-alpha.3)
+
+- A download that exists: the README sends people to the Releases page, and the repository has neither a release nor a
+  tag. Tag one (which version is asked first), or say in the README that Noga is built from source until then
+  - Why: Noga is public since 2026-11-05 and its install section leads to an empty page
+  - Status: Done (2026-12-31: v0.1.0-alpha.3, a pre-release, made by running CI by hand on main;
+    decisions/2026-12-30-first-release.md, 2026-12-31-release-by-hand.md. The downloaded Linux x64 archive and AppImage
+    checked samples; the Windows installer hasn't been run on Windows)
