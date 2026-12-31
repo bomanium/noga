@@ -106,17 +106,18 @@ jobs:
       - name: make-samples.sh parses
         run: bash -n tools/make-samples.sh
 
+      # Only noga-*: arm64-check.sh keeps its Ubuntu base image in artifacts/ too, which must not be shipped.
       - name: Keep the archives
         if: steps.release.outputs.tag != ''
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: release
           path: |
-            artifacts/*.tar.gz
-            artifacts/*.zip
-            artifacts/*-setup.exe
-            artifacts/*.AppImage
-            artifacts/*.AppImage.licences.txt
+            artifacts/noga-*.tar.gz
+            artifacts/noga-*.zip
+            artifacts/noga-*-setup.exe
+            artifacts/noga-*.AppImage
+            artifacts/noga-*.AppImage.licences.txt
           if-no-files-found: error
           retention-days: 7
 
