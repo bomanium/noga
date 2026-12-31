@@ -6,12 +6,15 @@ on:
     # A version tag (v0.1.0-alpha.1) also publishes a release: the release job below
     # (docs/decisions/2026-11-01-release-workflow.md).
     tags: ['v*']
+  # Run by hand on main, it releases the version in Directory.Build.props: the same build and tests, then the release
+  # job makes the tag and the release (docs/decisions/2026-12-31-release-by-hand.md).
+  workflow_dispatch:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]   # drafts run nothing until marked ready
 
 # A new push to a pull request supersedes its running checks; pushes to main all run.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name == 'workflow_dispatch' && 'release-' || '' }}${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # The token only reads the repository.
@@ -22,19 +25,30 @@ jobs:
   # Ubuntu only: this repository is private, and its Actions minutes cost 2x on Windows and 10x on macOS. The runner
   # is pinned to an image version, as in the owner's other repositories, so it can't change under CI unannounced.
   build:
+    outputs:
+      tag: ${{ steps.release.outputs.tag }}   # empty unless this run releases
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      # A tag names the version it releases: v and Directory.Build.props' Version, or nothing is released
-      # (checked first, before the long steps).
-      - name: Tag matches the version
-        if: startsWith(github.ref, 'refs/tags/')
+      # A release is called v and Directory.Build.props' Version (checked first, before the long steps): a pushed tag
+      # must be that; run by hand, it must be main and a version not tagged yet.
+      - name: Release tag
+        id: release
+        if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
         run: |
           version=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Directory.Build.props)
-          test "$GITHUB_REF_NAME" = "v$version" || { echo "::error::Tag $GITHUB_REF_NAME isn't v$version (Directory.Build.props)"; exit 1; }
+          tag="v$version"
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            test "$GITHUB_REF" = refs/heads/main || { echo "::error::Releases are made from main, not $GITHUB_REF"; exit 1; }
+            tags=$(git ls-remote --tags origin "refs/tags/$tag")
+            test -z "$tags" || { echo "::error::$tag exists already: set a new Version in Directory.Build.props"; exit 1; }
+          else
+            test "$GITHUB_REF_NAME" = "$tag" || { echo "::error::Tag $GITHUB_REF_NAME isn't $tag (Directory.Build.props)"; exit 1; }
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
         with:
@@ -93,7 +107,7 @@ jobs:
         run: bash -n tools/make-samples.sh
 
       - name: Keep the archives
-        if: startsWith(github.ref, 'refs/tags/')
+        if: steps.release.outputs.tag != ''
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: release
@@ -110,7 +124,7 @@ jobs:
   # a suffix (-alpha.1). The only job that writes to the repository.
   release:
     needs: build
-    if: startsWith(github.ref, 'refs/tags/')
+    if: needs.build.outputs.tag != ''
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     permissions:
@@ -124,8 +138,10 @@ jobs:
       - name: Release
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.build.outputs.tag }}
         run: |
+          # --target makes the tag on the commit built here; a tag that was pushed is there already and stays.
           prerelease=()
-          [[ "$GITHUB_REF_NAME" == *-* ]] && prerelease=(--prerelease)
-          gh release create "$GITHUB_REF_NAME" release/* --repo "$GITHUB_REPOSITORY" --title "noga ${GITHUB_REF_NAME#v}" \
-            --generate-notes --verify-tag "${prerelease[@]}"
+          [[ "$TAG" == *-* ]] && prerelease=(--prerelease)
+          gh release create "$TAG" release/* --repo "$GITHUB_REPOSITORY" --title "noga ${TAG#v}" \
+            --generate-notes --target "$GITHUB_SHA" "${prerelease[@]}"

@@ -25,3 +25,6 @@ With the code: ci.yml runs on `v*` tags too. The build job checks the tag first,
 the archives (actions/upload-artifact); a release job, the only one with `contents: write`, publishes them with
 `gh release create --generate-notes --verify-tag`. To release: set Version in Directory.Build.props in a PR, merge
 it, then tag main's merge commit (`git tag v0.1.0-alpha.1 && git push origin v0.1.0-alpha.1`).
+
+Since 2026-12-31 ([2026-12-31-release-by-hand.md](2026-12-31-release-by-hand.md)) CI run by hand on main releases too, and
+makes the tag itself.

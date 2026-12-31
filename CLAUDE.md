@@ -223,5 +223,5 @@ What is next, in order: docs/backlog.md.
   decisions/2026-11-03-launch-readiness.md). Both are made by hand: redo them when the report or the UIs change
   much.
 - `.github/workflows/ci.yml`: ffmpeg, format, build, samples, test, publish (ubuntu-26.04); on a `v*` tag that is
-  `v` + Version, also a GitHub release with the archives and installers, published at once (decisions/2026-11-01-release-workflow.md). `.github/workflows/films.yml`: the film tests, Monday nights and on demand, films cached. `.github/dependabot.yml`:
+  `v` + Version, also a GitHub release with the archives and installers, published at once (decisions/2026-11-01-release-workflow.md); run by hand on main, it makes that tag and release itself (decisions/2026-12-31-release-by-hand.md). `.github/workflows/films.yml`: the film tests, Monday nights and on demand, films cached. `.github/dependabot.yml`:
   actions and NuGet weekly.
