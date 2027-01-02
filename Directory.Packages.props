@@ -13,8 +13,8 @@
     <PackageVersion Include="FrameReader.Native.win-x64" Version="2.29.0" />
     <!-- The shot list: PySceneDetect's detectors (MIT), at FrameReader's version; FastYuv (LGPL-2.1-or-later) converts
          the managed path's frames, a separate, replaceable assembly with its licence beside it. They move together. -->
-    <PackageVersion Include="ShotDetector" Version="3.31.0" />
-    <PackageVersion Include="ShotDetector.FastYuv" Version="3.31.0" />
+    <PackageVersion Include="ShotDetector" Version="3.32.0" />
+    <PackageVersion Include="ShotDetector.FastYuv" Version="3.32.0" />
     <!-- The desktop app (Noga.App): Avalonia (MIT), its Skia and HarfBuzz renderers (MIT) come with it. They move together. -->
     <PackageVersion Include="Avalonia" Version="12.2.2" />
     <PackageVersion Include="Avalonia.Desktop" Version="12.2.2" />
