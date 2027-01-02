@@ -29,6 +29,6 @@
     <PackageVersion Include="xunit.v3" Version="3.2.2" />
     <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.1" />
     <!-- Each failed test as a check-run annotation in CI. -->
-    <PackageVersion Include="GitHubActionsTestLogger" Version="3.0.5" />
+    <PackageVersion Include="GitHubActionsTestLogger" Version="3.0.6" />
   </ItemGroup>
 </Project>
